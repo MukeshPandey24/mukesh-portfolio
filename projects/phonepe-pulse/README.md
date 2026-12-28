@@ -1,8 +1,8 @@
 # PhonePe Pulse — Data Visualization & Exploration
 
-An analytics project exploring digital-payment trends in India using PhonePe Pulse-style data (2018–2022). The repository contains project documentation, starter analysis code, DAX measures, a dashboard build guide, and a static dashboard preview.
+An analytics project exploring digital-payment trends in India using PhonePe Pulse-style data (2018–2022). The repository contains project documentation, starter analysis code, DAX measures, a dashboard build guide, and an interactive browser-based summary dashboard.
 
-> **Project status:** A static HTML dashboard preview is available at [dashboard/preview.html](dashboard/preview.html). This is not a finished interactive Power BI report. The six raw CSV files and the Power BI `.pbix` file still need to be added before claiming the full project is complete.
+> **Project status:** The interactive HTML summary dashboard is available at [dashboard/index.html](dashboard/index.html). It has working year, metric, and state selectors. It uses pre-calculated summary figures and is not connected to the six raw CSVs. The Power BI `.pbix` report and raw CSVs are still outstanding; do not describe this repository as a completed Power BI deliverable until those are added.
 
 ## Objectives
 - Explore transaction volume and transaction value over time.
@@ -22,12 +22,20 @@ Six supplied CSV tables:
 
 Place the files in `data/raw/` using the exact filenames above. The supplied data covers 2018–2022.
 
+## Dashboard
+- **[Open the interactive dashboard](dashboard/index.html)** — browser-based summary with year, metric, and state selectors.
+- [Open the Power BI build guide](docs/dashboard-build-guide.md) for the full multi-page report design.
+
+The browser dashboard is an interactive summary, not a CSV-connected BI model. Its annual trend and state ranking are based on previously calculated aggregate figures. State ranking is cumulative and does not respond to the year selector.
+
 ## Repository layout
 ```text
 phonepe-pulse/
 ├── README.md
 ├── analysis/findings.md
-├── dashboard/preview.html
+├── dashboard/
+│   ├── index.html
+│   └── preview.html
 ├── docs/
 │   ├── data_dictionary.md
 │   └── dashboard-build-guide.md
@@ -37,16 +45,14 @@ phonepe-pulse/
 └── data/raw/                 # Add the six source CSV files here
 ```
 
-## Dashboard preview
-Open [PhonePe Pulse Dashboard Preview](dashboard/preview.html). It shows selected summary figures and state comparisons from the earlier exploratory calculations. It is a static preview, not a live-connected or slicer-driven dashboard.
-
 ## Build the full Power BI report
 1. Put the six CSV files in `data/raw/`.
 2. Install Python 3.10+ and run `pip install -r requirements.txt`.
 3. Run `python python/analyze_phonepe.py` to reproduce the Python summaries and chart.
-4. Open Power BI Desktop and import the six CSV tables.
-5. Follow [the dashboard build guide](docs/dashboard-build-guide.md) and use the starter measures in `powerbi/measures.dax`.
-6. Save the finished report as `powerbi/PhonePe_Pulse_Dashboard.pbix` and add screenshots under `docs/screenshots/`.
+4. Install [Power BI Desktop from Microsoft](https://www.microsoft.com/en-in/download/details.aspx?id=58494).
+5. Import the six CSV tables into Power BI Desktop.
+6. Follow [the dashboard build guide](docs/dashboard-build-guide.md) and use the starter measures in `powerbi/measures.dax`.
+7. Save the finished report as `powerbi/PhonePe_Pulse_Dashboard.pbix` and add screenshots under `docs/screenshots/`.
 
 ## Initial findings
 - Annual transaction count rose from about 1.08B in 2018 to 39.30B in 2022.
