@@ -1,0 +1,69 @@
+/*
+PhonePe Pulse — Power BI starter measures
+Assumed table names:
+  aggregated_transaction
+  aggregated_user
+  map_transaction
+  map_user
+  top_transaction
+  top_user
+
+Rename tables/columns in the formulas if Power BI imported different names.
+These measures are designed to respect the current filter context.
+*/
+
+Total Transactions =
+SUM ( aggregated_transaction[trans_counts] )
+
+Total Transaction Value =
+SUM ( aggregated_transaction[amount] )
+
+Transaction Categories =
+DISTINCTCOUNT ( aggregated_transaction[trans_type] )
+
+States Covered =
+DISTINCTCOUNT ( aggregated_transaction[states] )
+
+Average Transaction Value =
+DIVIDE ( [Total Transaction Value], [Total Transactions] )
+
+Transactions Previous Year =
+CALCULATE (
+    [Total Transactions],
+    FILTER (
+        ALL ( aggregated_transaction[year] ),
+        aggregated_transaction[year] = MAX ( aggregated_transaction[year] ) - 1
+    )
+)
+
+Transaction YoY Growth % =
+DIVIDE (
+    [Total Transactions] - [Transactions Previous Year],
+    [Transactions Previous Year]
+)
+
+Transaction Value Previous Year =
+CALCULATE (
+    [Total Transaction Value],
+    FILTER (
+        ALL ( aggregated_transaction[year] ),
+        aggregated_transaction[year] = MAX ( aggregated_transaction[year] ) - 1
+    )
+)
+
+Transaction Value YoY Growth % =
+DIVIDE (
+    [Total Transaction Value] - [Transaction Value Previous Year],
+    [Transaction Value Previous Year]
+)
+
+Total Device User Records =
+SUM ( aggregated_user[user_counts] )
+
+/*
+Caution:
+Total Device User Records is a sum of quarterly/brand records, not necessarily
+a distinct-user count. Do not label it "unique users".
+For proper time-intelligence measures, create a Date table and relate it to
+the fact tables using a real quarter/date key.
+*/
