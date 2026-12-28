@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhonePe Pulse | Interactive Dashboard</title>
+<style>
+:root{font-family:Inter,Segoe UI,Arial,sans-serif;color:#172033;background:#f4f5fa}
+*{box-sizing:border-box}body{margin:0;padding:24px}.wrap{max-width:1200px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+h1{font-size:28px;margin:0}h2{font-size:16px;margin:0 0 16px}p{color:#6c7789;margin:6px 0}
+.pill{background:#ece6ff;color:#6034bb;padding:8px 12px;border-radius:30px;font-size:12px;font-weight:700}
+.filters{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+label{font-size:12px;color:#697487;display:grid;gap:5px}
+select{padding:10px 12px;border:1px solid #dfe3ec;border-radius:9px;background:#fff;min-width:130px;color:#182235}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.card{background:#fff;border:1px solid #e7eaf0;border-radius:14px;padding:17px;box-shadow:0 3px 12px #17203308}
+.k{font-size:12px;color:#6e798a}.v{font-size:24px;font-weight:750;margin-top:7px}.hint{font-size:11px;color:#929baa;margin-top:4px}
+.panels{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-top:12px}
+.chart{height:250px;display:flex;align-items:end;gap:12px;padding:12px 8px 0;border-bottom:1px solid #e8ebf1}
+.barwrap{flex:1;text-align:center;font-size:11px;color:#657184}.bar{background:linear-gradient(180deg,#a78bfa,#673ab7);border-radius:7px 7px 0 0;width:min(48px,85%);margin:0 auto 8px;min-height:3px}
+.rank{display:grid;gap:13px}.r{display:grid;grid-template-columns:105px 1fr 66px;gap:8px;align-items:center;font-size:12px}.track{height:9px;background:#eff0f5;border-radius:8px;overflow:hidden}.fill{height:100%;background:#7951d2;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:10px;border-bottom:1px solid #edf0f4}th{color:#748094;font-weight:600}
+.note{margin-top:12px;background:#fff7e5;color:#785a19;padding:13px 15px;border-radius:11px;font-size:12px;line-height:1.55}
+footer{font-size:11px;color:#8791a0;margin:16px 2px}
+@media(max-width:800px){body{padding:14px}.grid{grid-template-columns:repeat(2,1fr)}.panels{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}}
+</style></head>
+<body><main class="wrap">
+<header><div><h1>PhonePe Pulse</h1><p>Digital payments in India · Historical dataset 2018–2022</p></div><span class="pill">INTERACTIVE SUMMARY DASHBOARD</span></header>
+<div class="filters">
+<label>Year<select id="year"><option value="all">All years</option><option>2018</option><option>2019</option><option>2020</option><option>2021</option><option>2022</option></select></label>
+<label>View<select id="view"><option value="count">Transaction count</option><option value="value">Transaction value</option></select></label>
+<label>State ranking<select id="state"><option value="all">All top states</option><option>Maharashtra</option><option>Karnataka</option><option>Telangana</option><option>Andhra Pradesh</option><option>Rajasthan</option><option>Delhi</option><option>Madhya Pradesh</option><option>Uttar Pradesh</option><option>West Bengal</option><option>Tamil Nadu</option></select></label>
+</div>
+<section class="grid">
+<div class="card"><div class="k">Transactions</div><div class="v" id="kcount">61.72B</div><div class="hint">Selected year / all years</div></div>
+<div class="card"><div class="k">Transaction value</div><div class="v" id="kvalue">100.8T</div><div class="hint">Dataset amount units</div></div>
+<div class="card"><div class="k">Years covered</div><div class="v" id="years">5</div><div class="hint">2018–2022</div></div>
+<div class="card"><div class="k">Transaction categories</div><div class="v">5</div><div class="hint">Across the aggregated table</div></div>
+</section>
+<section class="panels">
+<div class="card"><h2 id="charttitle">Annual transaction count</h2><div class="chart" id="chart"></div></div>
+<div class="card"><h2>Top states · transaction count</h2><div class="rank" id="ranking"></div></div>
+</section>
+<section class="card" style="margin-top:12px"><h2>Annual transaction summary</h2><table><thead><tr><th>Year</th><th>Transactions</th><th>Transaction value</th></tr></thead><tbody id="rows"></tbody></table></section>
+<div class="note"><b>Interpretation:</b> The year filter changes the annual KPI and highlights the selected year in the trend. State ranking is based on cumulative records from the supplied top-transaction table; it is not year-filtered because the available summary figures are cumulative. Transaction value is payment value, not PhonePe revenue. The amount unit should be checked against the source files before publication. This dashboard uses pre-calculated summary figures; it is not a live CSV-connected report and is not a Power BI PBIX.</div>
+<footer>Academic project preview · Summary figures previously calculated from the supplied data · Confirm all figures against original source tables before submission.</footer>
+</main>
+<script>
+const annual=[
+{y:2018,c:1080202410,v:1623045000000},
+{y:2019,c:4079827215,v:6276688000000},
+{y:2020,c:7973974741,v:14641160000000},
+{y:2021,c:19288429220,v:34598700000000},
+{y:2022,c:39301293734,v:64266330000000}
+];
+const states=[["Maharashtra",8213777225],["Karnataka",7969094941],["Telangana",7860668891],["Andhra Pradesh",4673222062],["Rajasthan",3951615433],["Delhi",3195307243],["Madhya Pradesh",3175045300],["Uttar Pradesh",2653652151],["West Bengal",2139229656],["Tamil Nadu",2090985852]];
+const fmt=(n,s=1)=>{if(n>=1e12)return (n/1e12).toFixed(s)+"T";if(n>=1e9)return (n/1e9).toFixed(s)+"B";if(n>=1e6)return (n/1e6).toFixed(s)+"M";return n.toLocaleString("en-IN")};
+const year=document.getElementById("year"),view=document.getElementById("view"),state=document.getElementById("state");
+function render(){
+ const chosen=year.value==="all"?annual:annual.filter(d=>d.y===Number(year.value));
+ const totalC=chosen.reduce((a,d)=>a+d.c,0),totalV=chosen.reduce((a,d)=>a+d.v,0);
+ document.getElementById("kcount").textContent=fmt(totalC);
+ document.getElementById("kvalue").textContent=fmt(totalV);
+ document.getElementById("years").textContent=chosen.length;
+ const key=view.value==="count"?"c":"v",label=view.value==="count"?"transaction count":"transaction value";
+ document.getElementById("charttitle").textContent="Annual "+label;
+ const max=Math.max(...annual.map(d=>d[key]));
+ document.getElementById("chart").innerHTML=annual.map(d=>'<div class="barwrap"><div class="bar" style="height:'+Math.max(3,d[key]/max*195)+'px;opacity:'+(year.value==="all"||year.value==d.y?1:.25)+'"></div>'+d.y+'<br>'+fmt(d[key])+'</div>').join("");
+ const selected=state.value==="all"?states:states.filter(s=>s[0]===state.value);
+ document.getElementById("ranking").innerHTML=selected.map(s=>'<div class="r"><span>'+s[0]+'</span><div class="track"><div class="fill" style="width:'+(s[1]/states[0][1]*100)+'%"></div></div><b>'+fmt(s[1])+'</b></div>').join("")||"No state selected";
+ document.getElementById("rows").innerHTML=chosen.map(d=>'<tr><td>'+d.y+'</td><td>'+fmt(d.c)+'</td><td>'+fmt(d.v)+'</td></tr>').join("");
+}
+[year,view,state].forEach(el=>el.addEventListener("change",render));render();
+</script></body></html>
